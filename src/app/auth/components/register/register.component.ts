@@ -1,0 +1,48 @@
+import { Component } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Store } from '@ngrx/store';
+import { authActions } from '../../store/actions';
+import { RegisterRequestInterface } from '../../types/registerRequest.interface';
+import { RouterLink } from '@angular/router';
+import { selectIsSubmitting, selectValidationErrors } from '../../store/reducers';
+import { CommonModule } from '@angular/common';
+import { combineLatest } from 'rxjs';
+import { BackendErrorMessages } from 'src/app/shared/components/backendErrorMessages/backendErrorMessages.component';
+ 
+
+@Component({
+  selector: 'mc-register',
+  templateUrl: './register.component.html',
+  standalone: true,
+  imports: [ReactiveFormsModule, RouterLink, CommonModule, BackendErrorMessages],
+})
+export class RegisterComponent {
+
+// use combineLatest to get 
+data$ = combineLatest({
+    isSubmitting:this.store.select(selectIsSubmitting),
+    backendErrors:this.store.select(selectValidationErrors)
+})
+// creating new form with form builder
+  form = this.fb.nonNullable.group({
+    username: ['', Validators.required],
+    email: ['', Validators.required, Validators.email],
+    password: ['', Validators.required],
+  });
+
+
+//   inject formBuilder and Store with interface
+  constructor(
+    private fb: FormBuilder,
+    private store: Store,
+  ) {}
+
+  onSubmit() {
+    console.log('form', this.form.getRawValue());
+    const request: RegisterRequestInterface = {
+      user: this.form.getRawValue(),
+    };
+    // once submit its dispatch register
+    this.store.dispatch(authActions.register({ request }));
+  }
+}
